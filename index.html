@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cooking with Rose, Maddie &amp; Pearl</title>
+<meta name="claude:search" content="A touch-friendly kids' cooking game for tablets with desserts, appetizers, main dishes and snacks. Three girl chefs, Rose, Maddie and Pearl, guide each recipe as the player taps ingredients into bowls, stirs, chops, bakes and decorates. Bright pastel pink look with big buttons, emoji food and star rewards; a simple recipe game for young children.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --pink:#f472b6; --pink-soft:#ffe1ee; --cream:#fff8ef; --ink:#4a2c3a; --gold:#facc15; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body {
+    font-family:"Fredoka", ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif;
+    color:var(--ink); touch-action:manipulation;
+    background:
+      radial-gradient(circle at 10% 10%, #ffeaf3 0 5%, transparent 6%) 0 0/160px 160px,
+      linear-gradient(160deg, #fff4f8, #fff8ef 60%, #eef9ff);
+  }
+  #app { height:100dvh; }
+  button { font:inherit; color:inherit; border:0; cursor:pointer; touch-action:manipulation; }
+  .screen { height:100%; display:flex; flex-direction:column; align-items:center; padding:max(16px, env(safe-area-inset-top)) 20px 20px; gap:14px; animation:fadein .35s ease; }
+  @keyframes fadein { from { opacity:0; transform:translateY(12px); } }
+
+  h1 { font-size:clamp(34px, 6vw, 60px); margin:8px 0 0; text-align:center; line-height:1.05; color:#d9468f; text-shadow:0 4px 0 #ffd1e5; }
+  h2 { font-size:clamp(28px, 4.5vw, 44px); margin:4px 0; text-align:center; }
+
+  .big-btn { background:var(--pink); color:#fff; font-size:clamp(30px,5vw,44px); font-weight:700; padding:18px 56px; border-radius:999px; box-shadow:0 8px 0 #c2307a; transition:transform .1s; }
+  .big-btn:active { transform:translateY(6px); box-shadow:0 2px 0 #c2307a; }
+  .round { width:64px; height:64px; border-radius:50%; background:#fff; font-size:32px; box-shadow:0 4px 0 #f3c4d9; flex:none; }
+  .round:active { transform:translateY(3px); box-shadow:0 1px 0 #f3c4d9; }
+
+  /* girls */
+  .portrait { border-radius:50%; object-fit:cover; object-position:50% 30%;background:#fff; border:5px solid #fff; box-shadow:0 6px 16px rgba(180,60,120,.25); display:block; }
+  .trio { display:flex; gap:clamp(12px,4vw,48px); justify-content:center; flex-wrap:wrap; }
+  .trio .girl { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:clamp(22px,3.4vw,32px); font-weight:600; }
+  .trio .portrait { width:clamp(130px, 24vw, 230px); height:clamp(130px, 24vw, 230px); }
+  .trio .girl:nth-child(1) { animation:bob 2.4s ease-in-out infinite; }
+  .trio .girl:nth-child(2) { animation:bob 2.4s ease-in-out .4s infinite; }
+  .trio .girl:nth-child(3) { animation:bob 2.4s ease-in-out .8s infinite; }
+  @keyframes bob { 50% { transform:translateY(-10px); } }
+
+  /* menus */
+  .grid { display:grid; gap:20px; width:min(900px,100%); flex:1; align-content:center; }
+  .grid.four { grid-template-columns:repeat(2,1fr); }
+  .grid.three { grid-template-columns:repeat(auto-fit, minmax(220px,1fr)); }
+  .card { border-radius:32px; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:180px; box-shadow:0 8px 0 rgba(0,0,0,.08); transition:transform .1s; }
+  .card:active { transform:scale(.96); }
+  .card .emo { font-size:clamp(70px,11vw,110px); line-height:1; }
+  .card .name { font-size:clamp(24px,3.4vw,34px); font-weight:700; text-align:center; }
+  .card .stars { font-size:24px; min-height:30px; }
+  .topbar { width:100%; display:flex; align-items:center; gap:14px; }
+  .topbar h2 { flex:1; }
+
+  /* cooking screen */
+  .cook { gap:8px; }
+  .cook .title { flex:1; font-size:clamp(22px,3.4vw,32px); font-weight:700; text-align:center; }
+  .dots { display:flex; gap:8px; }
+  .dots i { width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid #f9a8d4; }
+  .dots i.on { background:var(--pink); border-color:var(--pink); }
+  .crew { display:flex; gap:clamp(16px,6vw,70px); align-items:flex-end; }
+  .crew .girl { display:flex; flex-direction:column; align-items:center; font-weight:600; font-size:20px; opacity:.75; transition:all .3s; }
+  .crew .portrait { width:76px; height:76px; transition:all .3s; }
+  .crew .girl.talk { opacity:1; }
+  .crew .girl.talk .portrait { width:110px; height:110px; border-color:var(--gold); animation:bob 1.2s ease-in-out infinite; }
+  .bubble { position:relative; background:#fff; border-radius:28px; padding:12px 28px; font-size:clamp(26px,4.2vw,40px); font-weight:700; text-align:center; box-shadow:0 6px 0 #f3c4d9; max-width:92%; }
+  .bubble::before { content:""; position:absolute; top:-16px; left:var(--arrow,50%); transform:translateX(-50%); border:10px solid transparent; border-bottom:8px solid #fff; border-top:0; border-width:0 16px 18px; }
+  .bubble.cheer { background:#fff6c7; animation:pop .35s ease; }
+  @keyframes pop { 40% { transform:scale(1.12); } }
+
+  .stage { flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; min-height:0; }
+  .tray { width:min(980px,100%); min-height:120px; background:#fff; border-radius:32px; padding:12px; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; box-shadow:0 8px 0 #f3c4d9; }
+  .item { width:104px; height:104px; border-radius:24px; background:var(--pink-soft); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:50px; line-height:1; transition:transform .1s, opacity .2s; }
+  .item small { font-size:17px; font-weight:600; margin-top:4px; }
+  .item:active { transform:scale(.9); }
+  .item.used { opacity:0; pointer-events:none; }
+  .hint { font-size:30px; font-weight:600; color:#c2307a; }
+  .go { background:#22c55e; color:#fff; font-size:34px; font-weight:700; padding:16px 44px; border-radius:999px; box-shadow:0 7px 0 #15803d; }
+  .go:active { transform:translateY(5px); box-shadow:0 2px 0 #15803d; }
+  .go[hidden] { display:none; }
+
+  .station { position:relative; width:min(34vh,60vw); aspect-ratio:1; display:grid; place-items:center; flex:none; }
+  .vessel { font-size:min(26vh,44vw); line-height:1; }
+  .inside { position:absolute; left:15%; right:15%; top:12%; bottom:45%; display:flex; flex-wrap:wrap; justify-content:center; align-content:flex-end; font-size:min(8vh,10vw); line-height:1.05; }
+  .inside span { animation:drop .35s ease; }
+  @keyframes drop { from { transform:translateY(-30px) scale(1.4); opacity:0; } }
+  .flyer { position:fixed; z-index:50; font-size:56px; margin:-32px 0 0 -32px; pointer-events:none; transition:transform .45s cubic-bezier(.5,-0.3,.6,1), opacity .45s; }
+
+  .tapzone { position:relative; background:none; width:min(34vh,60vw); aspect-ratio:1; display:grid; place-items:center; flex:none; }
+  .tapzone .big { font-size:min(24vh,42vw); line-height:1; transition:transform .1s; }
+  .tapzone .tool { position:absolute; top:0; right:0; font-size:min(12vh,16vw); transform-origin:80% 80%; }
+  .tapzone.hit .big { animation:wiggle .25s; }
+  .tapzone.hit .tool { animation:chop .25s; }
+  @keyframes wiggle { 30% { transform:rotate(-8deg) scale(.95); } 70% { transform:rotate(8deg); } }
+  @keyframes chop { 50% { transform:translate(-30%, 30%) rotate(-35deg); } }
+  .crumbs { position:absolute; inset:0; pointer-events:none; }
+  .crumbs span { position:absolute; font-size:min(5vh,7vw); }
+  .meter { flex:none; width:min(520px,70%); height:30px; border-radius:99px; background:#fff; border:4px solid #f9a8d4; overflow:hidden; }
+  .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,#f472b6,#facc15); transition:width .25s; }
+
+  .oven { flex:none; position:relative; width:min(40vh,62vw); height:min(33vh,52vw); background:linear-gradient(#f3f4f6,#d1d5db); border-radius:28px; border:8px solid #9ca3af; }
+  .oven .knobs { position:absolute; top:10px; right:16px; display:flex; gap:10px; }
+  .oven .knobs b { width:20px; height:20px; border-radius:50%; background:#6b7280; }
+  .oven .window { position:absolute; left:9%; right:9%; top:20%; bottom:9%; border-radius:18px; background:#1f2937; display:grid; place-items:center; font-size:min(14vh,20vw); transition:background .6s, box-shadow .6s; }
+  .oven.on .window { background:radial-gradient(#fdba74, #c2410c); box-shadow:inset 0 0 40px #fde68a; }
+  .oven.on .window span { animation:wiggle 1s infinite; }
+  .stove { display:flex; flex-direction:column; align-items:center; }
+  .stove .vessel { position:relative; font-size:min(22vh,34vw); }
+  .stove .food { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); font-size:.4em; }
+  .stove.on .food { animation:wiggle .6s infinite; }
+  .stove .flames { font-size:min(7vh,10vw); opacity:0; transition:opacity .4s; margin-top:-2vh; }
+  .stove.on .flames { opacity:1; animation:flick .3s infinite alternate; }
+  @keyframes flick { to { transform:scaleY(1.15); } }
+
+  .dish { position:relative; flex:none; width:min(36vh,62vw); aspect-ratio:1; border-radius:50%; background:radial-gradient(#fff 58%, #fde7f1 60%, #fff 70%); box-shadow:0 10px 0 #f3c4d9; display:grid; place-items:center; }
+  .dish .base { font-size:min(24vh,36vw); line-height:1; }
+  .dish .top { position:absolute; transform:translate(-50%,-50%); font-size:min(6.5vh,9vw); animation:drop .3s ease; }
+
+  /* finished */
+  .done { gap:10px; }
+  .done .dish { width:min(30vh,58vw); animation:bob 1.6s ease-in-out infinite; }
+  .done .dish .base { font-size:min(20vh,36vw); }
+  .done .trio .portrait { width:min(13vh,18vw); height:min(13vh,18vw); }
+  .done .trio .girl { font-size:20px; }
+  .bigstars { font-size:min(8vh,9vw); letter-spacing:8px; }
+  .bigstars span { display:inline-block; animation:star .5s backwards; }
+  .bigstars span:nth-child(2) { animation-delay:.25s; } .bigstars span:nth-child(3) { animation-delay:.5s; }
+  @keyframes star { from { transform:scale(0) rotate(-180deg); } }
+  .row { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }
+  .confetti { position:fixed; top:-10vh; font-size:34px; pointer-events:none; animation:fall linear forwards; z-index:60; }
+  @keyframes fall { to { transform:translateY(120vh) rotate(540deg); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- the girls ----------
+// Real pictures go in images/<id>.png (or .jpg). Until then a drawn stand-in shows.
+const GIRLS = [
+  { id:'rose',   name:'Rose',   skin:'#f6d3bf', hair:'#b4532a', eyes:'#3f8f5a', apron:'#f472b6', bg:'#ffe1ee', style:'long'  },
+  { id:'maddie', name:'Maddie', skin:'#8d5a3b', hair:'#2b1a12', eyes:'#3b2314', apron:'#a855f7', bg:'#eee3ff', style:'puffs' },
+  { id:'pearl',  name:'Pearl',  skin:'#f1cfa8', hair:'#161616', eyes:'#2a1a10', apron:'#14b8a6', bg:'#d8f7f1', style:'bob'   },
+];
+
+function faceSVG(g) {
+  const back = {
+    long:  `<path d="M17 48 Q10 94 26 100 L74 100 Q90 94 83 48Z" fill="${g.hair}"/>`,
+    puffs: `<circle cx="20" cy="30" r="17" fill="${g.hair}"/><circle cx="80" cy="30" r="17" fill="${g.hair}"/>`,
+    bob:   `<path d="M19 48 Q16 84 30 86 L70 86 Q84 84 81 48Z" fill="${g.hair}"/>`,
+  }[g.style];
+  const top = g.style === 'bob'
+    ? `<path d="M23 56 Q17 17 50 16 Q83 17 77 56 L75 42 Q50 47 25 42Z" fill="${g.hair}"/>`
+    : `<path d="M23 54 Q19 19 50 18 Q81 19 77 54 Q73 32 50 31 Q28 32 23 54Z" fill="${g.hair}"/>`;
+  const extra = {
+    long:  `<path d="M26 33 Q50 13 74 33" stroke="#f9a8d4" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <g fill="#c9835f"><circle cx="35" cy="60" r="1"/><circle cx="38" cy="62" r="1"/><circle cx="62" cy="60" r="1"/><circle cx="65" cy="62" r="1"/></g>`,
+    puffs: `<circle cx="32" cy="25" r="4.5" fill="#facc15"/><circle cx="68" cy="25" r="4.5" fill="#facc15"/>`,
+    bob:   `<path d="M68 26 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1z" fill="#fde047"/>`,
+  }[g.style];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="${g.bg}"/>${back}
+    <path d="M22 100 Q24 78 50 76 Q76 78 78 100Z" fill="${g.apron}"/>
+    <rect x="44" y="68" width="12" height="12" fill="${g.skin}"/>
+    <ellipse cx="50" cy="53" rx="25" ry="27" fill="${g.skin}"/>${top}
+    <circle cx="41" cy="55" r="3.6" fill="${g.eyes}"/><circle cx="59" cy="55" r="3.6" fill="${g.eyes}"/>
+    <circle cx="42.2" cy="53.8" r="1.1" fill="#fff"/><circle cx="60.2" cy="53.8" r="1.1" fill="#fff"/>
+    <ellipse cx="34" cy="63" rx="4.5" ry="3" fill="#f472b6" opacity=".35"/><ellipse cx="66" cy="63" rx="4.5" ry="3" fill="#f472b6" opacity=".35"/>
+    <path d="M43 65 Q50 72 57 65" stroke="#7a2e3b" stroke-width="2.4" fill="none" stroke-linecap="round"/>${extra}</svg>`;
+}
+
+GIRLS.forEach(g => {
+  g.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(faceSVG(g));
+  const tryLoad = exts => {
+    if (!exts.length) return;
+    const im = new Image();
+    im.onload = () => { g.src = im.src; document.querySelectorAll(`img[data-girl="${g.id}"]`).forEach(i => i.src = g.src); };
+    im.onerror = () => tryLoad(exts.slice(1));
+    im.src = `images/${g.id}.${exts[0]}`;
+  };
+  tryLoad(['png', 'jpg', 'jpeg', 'webp']);
+});
+const pic = g => `<img class="portrait" data-girl="${g.id}" src="${g.src}" alt="${g.name}">`;
+
+// ---------- recipes ----------
+const add  = (text, items, into)        => ({ type:'add', text, items, into });
+const tap  = (text, item, tool, taps=6) => ({ type:'tap', text, item, tool, taps });
+const cook = (text, appliance, food)    => ({ type:'cook', text, appliance, food });
+const deco = (text, base, toppings, min=3) => ({ type:'deco', text, base, toppings, min });
+
+const CATS = [
+  { id:'dessert', name:'Desserts', emo:'🧁', color:'#ffd6e8', recipes:[
+    { id:'cupcakes', name:'Rainbow Cupcakes', dish:'🧁', steps:[
+      add('Put it all in the bowl!', ['🌾 Flour','🥚 Egg','🧈 Butter','🍬 Sugar','🥛 Milk'], '🥣'),
+      tap('Stir, stir, stir!', '🥣', '🥄', 8),
+      cook('Bake in the oven!', 'oven', '🧁'),
+      deco('Add sprinkles and fruit!', '🧁', ['✨','🌈','🍓','🍒','💖','🍬']) ]},
+    { id:'cookies', name:'Chocolate Chip Cookies', dish:'🍪', steps:[
+      add('Put it all in the bowl!', ['🌾 Flour','🧈 Butter','🍬 Sugar','🥚 Egg'], '🥣'),
+      tap('Stir it up!', '🥣', '🥄', 8),
+      add('Add chocolate chips!', ['🍫 Chips','🍫 More!','🍫 Lots!'], '🥣'),
+      tap('Roll the dough into balls!', '🟤', '👐', 6),
+      cook('Bake in the oven!', 'oven', '🍪') ]},
+    { id:'sundae', name:'Ice Cream Sundae', dish:'🍨', steps:[
+      add('Scoop the ice cream!', ['🍦 Vanilla','🍫 Chocolate','🍓 Berry'], '🍨'),
+      tap('Squeeze on the sauce!', '🍨', '🍫', 5),
+      deco('Add your toppings!', '🍨', ['🍒','🍌','🥜','✨','🍪','🍫']) ]},
+  ]},
+  { id:'appetizer', name:'Appetizers', emo:'🧀', color:'#fff1bf', recipes:[
+    { id:'pizza', name:'Mini Pizza Bites', dish:'🍕', steps:[
+      add('Make the pizza!', ['🫓 Dough','🍅 Sauce','🧀 Cheese'], '🍽️'),
+      deco('Pick your toppings!', '🍕', ['🍄','🫑','🫒','🍍','🧅','🌿'], 2),
+      cook('Bake in the oven!', 'oven', '🍕') ]},
+    { id:'cheese', name:'Cheese & Cracker Plate', dish:'🧀', steps:[
+      tap('Cut the cheese!', '🧀', '🔪', 6),
+      add('Fill the plate!', ['🧀 Cheese','🍘 Crackers','🍇 Grapes','🍎 Apple'], '🍽️'),
+      deco('Make it pretty!', '🧀', ['🍇','🍓','🫐','🌿','🍘']) ]},
+    { id:'veggies', name:'Veggie Cups & Dip', dish:'🥕', steps:[
+      tap('Chop the carrots!', '🥕', '🔪', 5),
+      tap('Chop the cucumber!', '🥒', '🔪', 5),
+      add('Make the dip!', ['🥛 Yogurt','🌿 Herbs','🧂 Salt'], '🥣'),
+      tap('Stir the dip!', '🥣', '🥄', 6),
+      add('Fill the cups!', ['🥕 Carrot','🥒 Cucumber','🫑 Pepper','🥦 Broccoli'], '🥤') ]},
+  ]},
+  { id:'main', name:'Main Dishes', emo:'🍝', color:'#ffdcc8', recipes:[
+    { id:'spaghetti', name:'Spaghetti & Meatballs', dish:'🍝', steps:[
+      add('Fill the pot!', ['💧 Water','🧂 Salt','🍝 Noodles'], '🍲'),
+      cook('Boil the noodles!', 'stove', '🍝'),
+      add('Make the sauce!', ['🍅 Tomato','🧄 Garlic','🌿 Basil'], '🥣'),
+      tap('Stir the sauce!', '🥣', '🥄', 6),
+      deco('Add meatballs and cheese!', '🍝', ['🧆','🧀','🌿','🍅']) ]},
+    { id:'tacos', name:'Yummy Tacos', dish:'🌮', steps:[
+      cook('Cook the meat!', 'stove', '🥩'),
+      tap('Chop the tomato!', '🍅', '🔪', 5),
+      tap('Tear the lettuce!', '🥬', '✋', 5),
+      deco('Fill your tacos!', '🌮', ['🥩','🥬','🍅','🧀','🥑','🌽']) ]},
+    { id:'burger', name:'Burger Stack', dish:'🍔', steps:[
+      tap('Pat the meat flat!', '🥩', '👏', 5),
+      cook('Cook the burger!', 'stove', '🥩'),
+      add('Stack your burger!', ['🍞 Bun','🥩 Patty','🧀 Cheese','🥬 Lettuce','🍅 Tomato'], '🍽️'),
+      deco('Add a side!', '🍔', ['🍟','🥒','🧅','🥤'], 1) ]},
+  ]},
+  { id:'snack', name:'Snacks', emo:'🍿', color:'#d6f5ec', recipes:[
+    { id:'popcorn', name:'Party Popcorn', dish:'🍿', steps:[
+      add('Fill the pot!', ['🌽 Corn','🧈 Butter'], '🍲'),
+      cook('Pop pop pop!', 'stove', '🍿'),
+      tap('Shake it!', '🍿', '👐', 6),
+      deco('Sprinkle on top!', '🍿', ['🧂','🍫','🍬','✨','🍓'], 2) ]},
+    { id:'kabobs', name:'Fruit Kabobs', dish:'🍓', steps:[
+      tap('Cut the melon!', '🍉', '🔪', 5),
+      tap('Peel the banana!', '🍌', '✋', 4),
+      add('Put fruit on the stick!', ['🍓 Berry','🍇 Grape','🍌 Banana','🍍 Pineapple','🍉 Melon'], '🥢') ]},
+    { id:'ants', name:'Ants on a Log', dish:'🥬', steps:[
+      tap('Wash the celery!', '🥬', '💧', 5),
+      tap('Cut the celery!', '🥬', '🔪', 5),
+      tap('Spread peanut butter!', '🥜', '🥄', 5),
+      deco('Add the ants (raisins)!', '🥬', ['🟤','🍇','🫐'], 4) ]},
+  ]},
+];
+
+// self-check: 4 categories x 3 recipes, only known step types
+console.assert(CATS.length === 4 && CATS.every(c => c.recipes.length === 3), 'need 4 categories x 3 recipes');
+CATS.forEach(c => c.recipes.forEach(r => r.steps.forEach(s =>
+  console.assert(['add','tap','cook','deco'].includes(s.type), 'bad step in ' + r.id))));
+
+// ---------- sound ----------
+let ac;
+function beep(f = 600, d = .08, type = 'sine') {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    gn.gain.setValueAtTime(.15, ac.currentTime);
+    gn.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d);
+    o.connect(gn).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+const pop = () => beep(500 + Math.random() * 400, .09);
+const chime = () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .2, 'triangle'), i * 120));
+
+// ---------- saved progress ----------
+// storage can be blocked (private browsing, some previews): play on without saving
+let cooked;
+try { cooked = new Set(JSON.parse(localStorage.getItem('cooked') || '[]')); } catch (e) { cooked = new Set(); }
+const saveCooked = id => { cooked.add(id); try { localStorage.setItem('cooked', JSON.stringify([...cooked])); } catch (e) {} };
+
+// ---------- screens ----------
+const app = document.getElementById('app');
+const $ = s => app.querySelector(s);
+const CHEERS = ['Yay!', 'Great job!', 'Yummy!', 'You did it!', 'Wow!', 'So good!', 'Super chef!'];
+// every delayed step goes through later(), so leaving a screen cancels them all
+const pending = new Set();
+function later(fn, ms) {
+  const id = setTimeout(() => { pending.delete(id); fn(); }, ms);
+  pending.add(id);
+}
+function show(html) { pending.forEach(clearTimeout); pending.clear(); app.innerHTML = html; }
+
+// any unexpected error: show a friendly screen instead of a frozen or blank one
+let recovering = false;
+function recover(err) {
+  if (recovering) return;
+  recovering = true;
+  console.error(err);
+  try {
+    show(`<div class="screen" style="justify-content:center;gap:24px">
+      <h1>Oops! The kitchen got messy 🧽</h1>
+      <div class="trio">${GIRLS.map(g => `<div class="girl">${pic(g)}${g.name}</div>`).join('')}</div>
+      <button class="big-btn" id="ok">Back to the menu 🍽️</button></div>`);
+    $('#ok').onclick = () => { recovering = false; categories(); };
+  } catch (e) { location.reload(); }
+}
+window.addEventListener('error', e => recover(e.error || e.message));
+window.addEventListener('unhandledrejection', e => recover(e.reason));
+
+function home() {
+  show(`<div class="screen" style="justify-content:center;gap:28px">
+    <h1>Cooking with<br>Rose, Maddie &amp; Pearl</h1>
+    <div class="trio">${GIRLS.map(g => `<div class="girl">${pic(g)}${g.name}</div>`).join('')}</div>
+    <button class="big-btn" id="play">Let's Cook! 🍳</button></div>`);
+  $('#play').onclick = () => { chime(); categories(); };
+}
+
+function categories() {
+  show(`<div class="screen">
+    <div class="topbar"><button class="round" id="back">🏠</button><h2>What do you want to make?</h2><div style="width:64px"></div></div>
+    <div class="grid four">${CATS.map(c => {
+      const n = c.recipes.filter(r => cooked.has(r.id)).length;
+      return `<button class="card" data-cat="${c.id}" style="background:${c.color}">
+        <div class="emo">${c.emo}</div><div class="name">${c.name}</div>
+        <div class="stars">${'⭐'.repeat(n)}</div></button>`;
+    }).join('')}</div></div>`);
+  $('#back').onclick = home;
+  app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { pop(); recipes(CATS.find(c => c.id === b.dataset.cat)); });
+}
+
+function recipes(cat) {
+  show(`<div class="screen">
+    <div class="topbar"><button class="round" id="back">⬅️</button><h2>${cat.emo} ${cat.name}</h2><div style="width:64px"></div></div>
+    <div class="grid three">${cat.recipes.map(r => `
+      <button class="card" data-r="${r.id}" style="background:${cat.color}">
+        <div class="emo">${r.dish}</div><div class="name">${r.name}</div>
+        <div class="stars">${cooked.has(r.id) ? '⭐⭐⭐' : 'New!'}</div></button>`).join('')}</div></div>`);
+  $('#back').onclick = categories;
+  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { pop(); startRecipe(cat, cat.recipes.find(r => r.id === b.dataset.r)); });
+}
+
+let cur; // { cat, recipe, step, toppings }
+function startRecipe(cat, recipe) { cur = { cat, recipe, step: 0, toppings: [] }; runStep(); }
+
+function cookFrame(stepText) {
+  const r = cur.recipe, who = cur.step % 3;
+  show(`<div class="screen cook">
+    <div class="topbar"><button class="round" id="back">⬅️</button><div class="title">${r.dish} ${r.name}</div>
+      <div class="dots">${r.steps.map((_, i) => `<i class="${i <= cur.step ? 'on' : ''}"></i>`).join('')}</div></div>
+    <div class="crew">${GIRLS.map((g, i) => `<div class="girl ${i === who ? 'talk' : ''}">${pic(g)}${g.name}</div>`).join('')}</div>
+    <div class="bubble" id="bubble" style="--arrow:${[18, 50, 82][who]}%">${stepText}</div>
+    <div class="stage" id="stage"></div>
+    <div class="tray" id="tray"></div></div>`);
+  $('#back').onclick = () => recipes(cur.cat);
+  return { stage: $('#stage'), tray: $('#tray') };
+}
+
+function nextStep() {
+  const b = $('#bubble');
+  b.textContent = CHEERS[Math.floor(Math.random() * CHEERS.length)] + ' 🎉';
+  b.classList.add('cheer');
+  chime();
+  later(() => {
+    cur.step++;
+    cur.step < cur.recipe.steps.length ? runStep() : finished();
+  }, 1100);
+}
+
+function fly(fromEl, toEl, emoji) {
+  const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+  const f = document.createElement('div');
+  f.className = 'flyer'; f.textContent = emoji;
+  f.style.left = a.left + a.width / 2 + 'px'; f.style.top = a.top + a.height / 2 + 'px';
+  document.body.append(f);
+  f.getBoundingClientRect(); // force layout so the transition runs
+  f.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 3 - a.top - a.height / 2}px) scale(.6)`;
+  f.style.opacity = '.3';
+  setTimeout(() => f.remove(), 460);
+}
+
+const split = s => { const i = s.indexOf(' '); return [s.slice(0, i), s.slice(i + 1)]; };
+
+function runStep() {
+  const s = cur.recipe.steps[cur.step];
+  const { stage, tray } = cookFrame(s.text);
+
+  if (s.type === 'add') {
+    stage.innerHTML = `<div class="station"><div class="vessel">${s.into}</div><div class="inside"></div></div>`;
+    const inside = stage.querySelector('.inside');
+    let left = s.items.length;
+    tray.innerHTML = s.items.map(it => { const [e, n] = split(it); return `<button class="item" data-e="${e}">${e}<small>${n}</small></button>`; }).join('');
+    tray.querySelectorAll('.item').forEach(btn => btn.onclick = () => {
+      pop();
+      fly(btn, inside, btn.dataset.e);
+      btn.classList.add('used');
+      setTimeout(() => inside.insertAdjacentHTML('beforeend', `<span>${btn.dataset.e}</span>`), 420);
+      if (--left === 0) later(nextStep, 600);
+    });
+  }
+
+  else if (s.type === 'tap') {
+    stage.innerHTML = `<button class="tapzone" id="tz"><div class="big">${s.item}</div><div class="tool">${s.tool}</div><div class="crumbs"></div></button>
+      <div class="meter"><i></i></div>`;
+    tray.innerHTML = `<div class="hint">👆 Tap, tap, tap!</div>`;
+    const tz = $('#tz'), bar = stage.querySelector('.meter i'), crumbs = tz.querySelector('.crumbs');
+    let n = 0;
+    tz.onclick = () => {
+      if (n >= s.taps) return;
+      n++; pop();
+      tz.classList.remove('hit'); void tz.offsetWidth; tz.classList.add('hit');
+      bar.style.width = (n / s.taps * 100) + '%';
+      crumbs.insertAdjacentHTML('beforeend',
+        `<span style="left:${10 + Math.random() * 75}%;top:${55 + Math.random() * 35}%">${['✨', '💫', '⭐'][n % 3]}</span>`);
+      if (n === s.taps) later(nextStep, 300);
+    };
+  }
+
+  else if (s.type === 'cook') {
+    stage.innerHTML = (s.appliance === 'oven'
+      ? `<div class="oven" id="app2"><div class="knobs"><b></b><b></b><b></b></div><div class="window"><span>${s.food}</span></div></div>`
+      : `<div class="stove" id="app2"><div class="vessel">🍳<span class="food">${s.food}</span></div><div class="flames">🔥🔥🔥</div></div>`)
+      + `<div class="meter"><i style="transition:width 3.5s linear"></i></div>`;
+    tray.innerHTML = `<button class="go" id="start">Start! 🔥</button>`;
+    $('#start').onclick = () => {
+      beep(300, .3, 'triangle');
+      $('#start').hidden = true;
+      tray.insertAdjacentHTML('beforeend', `<div class="hint">Wait for it... ⏳</div>`);
+      $('#app2').classList.add('on');
+      stage.querySelector('.meter i').style.width = '100%';
+      later(() => { beep(880, .4, 'triangle'); $('#app2').classList.remove('on'); nextStep(); }, 3600);
+    };
+  }
+
+  else if (s.type === 'deco') {
+    stage.innerHTML = `<div class="dish" id="dish"><div class="base">${s.base}</div></div>`;
+    const dish = $('#dish');
+    let n = 0;
+    tray.innerHTML = s.toppings.map(t => `<button class="item" data-e="${t}">${t}</button>`).join('')
+      + `<button class="go" id="fin" hidden>Done! ✅</button>`;
+    tray.querySelectorAll('.item').forEach(btn => btn.onclick = () => {
+      if (cur.toppings.length >= 24) return;
+      pop();
+      const ang = Math.random() * Math.PI * 2, rad = Math.random() * 30;
+      const t = { e: btn.dataset.e, x: 50 + Math.cos(ang) * rad, y: 48 + Math.sin(ang) * rad * .85 };
+      cur.toppings.push(t);
+      dish.insertAdjacentHTML('beforeend', `<span class="top" style="left:${t.x}%;top:${t.y}%">${t.e}</span>`);
+      if (++n >= s.min) $('#fin').hidden = false;
+    });
+    $('#fin').onclick = () => { $('#fin').hidden = true; nextStep(); };
+  }
+}
+
+function finished() {
+  const r = cur.recipe;
+  saveCooked(r.id);
+  show(`<div class="screen done" style="justify-content:center">
+    <h2>You made ${r.name}!</h2>
+    <div class="bigstars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <div class="dish"><div class="base">${r.dish}</div>
+      ${cur.toppings.map(t => `<span class="top" style="left:${t.x}%;top:${t.y}%">${t.e}</span>`).join('')}</div>
+    <div class="trio">${GIRLS.map(g => `<div class="girl">${pic(g)}${g.name}</div>`).join('')}</div>
+    <div class="row"><button class="go" id="again">Make it again 🔁</button><button class="big-btn" id="more">More food! 🍽️</button></div></div>`);
+  chime();
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = ['🎉', '⭐', '💖', '✨', r.dish][i % 5];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = 2 + Math.random() * 2 + 's';
+    c.style.animationDelay = Math.random() * .8 + 's';
+    document.body.append(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+  $('#again').onclick = () => startRecipe(cur.cat, r);
+  $('#more').onclick = categories;
+}
+
+home();
+</script>
+</body>
+</html>
