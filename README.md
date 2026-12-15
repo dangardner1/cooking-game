@@ -2,7 +2,7 @@
 
 A cooking game for young kids, made for tablets. Rose, Maddie and Pearl help the player cook 12 recipes in four categories: desserts, appetizers, main dishes and snacks.
 
-**Play it:** https://cooking-game-theta.vercel.app
+**Play it:** https://bit.ly/my-cooking-game
 
 <p>
   <img src="images/rose.png" alt="Rose" width="260">
